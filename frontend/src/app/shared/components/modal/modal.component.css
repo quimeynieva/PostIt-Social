@@ -1,0 +1,131 @@
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(40, 32, 25, 0.45);
+  backdrop-filter: blur(4px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 100;
+  padding: 1.5rem;
+  animation: fade-in 0.2s ease-out;
+}
+
+.modal-card {
+  position: relative;
+  width: 100%;
+  max-width: 440px;
+  padding: 2.2rem 2rem 1.8rem;
+  border-radius: var(--radius-postit);
+  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.25);
+  animation: scale-up 0.2s ease-out;
+  transform: rotate(-0.5deg);
+}
+
+.color-yellow {
+  background: var(--postit-yellow);
+  border: 1px solid var(--postit-yellow-border);
+}
+
+.color-pink {
+  background: var(--postit-pink);
+  border: 1px solid var(--postit-pink-border);
+}
+
+.color-blue {
+  background: var(--postit-blue);
+  border: 1px solid var(--postit-blue-border);
+}
+
+.color-green {
+  background: var(--postit-green);
+  border: 1px solid var(--postit-green-border);
+}
+
+.modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 1rem;
+}
+
+.modal-title {
+  font-family: var(--font-hand);
+  font-size: 1.8rem;
+  color: var(--text-dark);
+  line-height: 1.1;
+}
+
+.btn-close {
+  color: var(--text-muted);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 4px;
+  border-radius: 50%;
+  transition: all 0.2s;
+}
+
+.btn-close:hover {
+  background: rgba(0, 0, 0, 0.08);
+  color: var(--text-dark);
+}
+
+.modal-body {
+  font-size: 0.95rem;
+  color: var(--text-main);
+  line-height: 1.5;
+  margin-bottom: 1.5rem;
+}
+
+.modal-footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.75rem;
+}
+
+.btn-primary {
+  background: var(--color-btn-cta);
+  color: #fff;
+  padding: 0.65rem 1.4rem;
+  border-radius: var(--radius-btn);
+  font-size: 0.88rem;
+  font-weight: 700;
+  box-shadow: 1px 3px 8px rgba(0, 0, 0, 0.1);
+  transition: all 0.2s;
+}
+
+.btn-primary:hover {
+  background: var(--color-btn-cta-hover);
+  transform: translateY(-1px);
+}
+
+.btn-secondary {
+  background: rgba(0, 0, 0, 0.07);
+  color: var(--text-dark);
+  padding: 0.65rem 1.2rem;
+  border-radius: var(--radius-btn);
+  font-size: 0.88rem;
+  font-weight: 600;
+  transition: background 0.2s;
+}
+
+.btn-secondary:hover {
+  background: rgba(0, 0, 0, 0.12);
+}
+
+@keyframes fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes scale-up {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.95);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1) rotate(-0.5deg);
+  }
+}

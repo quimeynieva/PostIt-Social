@@ -1,0 +1,149 @@
+/* Estilos Globales y Sistema de Diseño «PostIt» */
+:root {
+  /* Fondo general estilo pared o tablero de notas */
+  --bg-board: #fbf8f3;
+  --bg-board-pattern: radial-gradient(#e4ded5 1px, transparent 1px);
+  --bg-surface: #ffffff;
+  --border-surface: #e9e3d8;
+
+  /* Paleta pastel clásica para Post-It */
+  --postit-yellow: #fff8b5;
+  --postit-yellow-border: #f2e796;
+  --postit-pink: #ffdce5;
+  --postit-pink-border: #f6c4d0;
+  --postit-green: #dcf7db;
+  --postit-green-border: #bcebc3;
+  --postit-blue: #daf0fc;
+  --postit-blue-border: #bfe1f4;
+  --postit-orange: #ffe8d2;
+  --postit-orange-border: #fed3b0;
+  --postit-purple: #eedefc;
+  --postit-purple-border: #dfc8f4;
+
+  /* Colores primarios y acentos */
+  --color-primary: #e06c75;
+  --color-primary-hover: #cb535c;
+  --color-accent: #e57373;
+  --color-accent-subtle: #ffebee;
+  --color-btn-cta: #ff758f;
+  --color-btn-cta-hover: #e05b76;
+
+  /* Textos y contrastes legibles */
+  --text-main: #3d3a37;
+  --text-dark: #2c2926;
+  --text-muted: #7d7770;
+  --text-placeholder: #a8a29a;
+  --color-error: #e53935;
+  --color-error-bg: #ffebee;
+
+  /* Tipografías */
+  --font-hand: 'Patrick Hand', 'Comic Sans MS', cursive, sans-serif;
+  --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+
+  /* Sombras y curvaturas de papel adhesivo */
+  --shadow-postit: 2px 10px 24px rgba(90, 75, 60, 0.08), 0 2px 6px rgba(90, 75, 60, 0.04);
+  --shadow-postit-hover: 4px 16px 32px rgba(90, 75, 60, 0.14), 0 4px 10px rgba(90, 75, 60, 0.06);
+  --shadow-tape: 0 1px 3px rgba(0, 0, 0, 0.12);
+  --radius-postit: 14px;
+  --radius-btn: 18px;
+}
+
+/* Modo noche pastel */
+[data-theme='dark'] {
+  --bg-board: #1f1d1b;
+  --bg-board-pattern: radial-gradient(#332e2a 1px, transparent 1px);
+  --bg-surface: #2b2724;
+  --border-surface: #3e3834;
+
+  --postit-yellow: #3a3622;
+  --postit-yellow-border: #524d32;
+  --postit-pink: #3d262b;
+  --postit-pink-border: #59373e;
+  --postit-green: #233526;
+  --postit-green-border: #334d38;
+  --postit-blue: #22323d;
+  --postit-blue-border: #324756;
+  --postit-orange: #3d2e23;
+  --postit-orange-border: #564132;
+  --postit-purple: #32253a;
+  --postit-purple-border: #493654;
+
+  --color-primary: #ff8597;
+  --color-primary-hover: #ff9fb0;
+  --color-accent: #ff8597;
+  --color-accent-subtle: rgba(255, 133, 151, 0.15);
+  --color-btn-cta: #e06c75;
+  --color-btn-cta-hover: #ff758f;
+
+  --text-main: #f5f0ea;
+  --text-dark: #ffffff;
+  --text-muted: #b8b0a6;
+  --text-placeholder: #827b73;
+  --color-error: #ff6b6b;
+  --color-error-bg: rgba(255, 107, 107, 0.15);
+
+  --shadow-postit: 2px 10px 24px rgba(0, 0, 0, 0.4), 0 2px 6px rgba(0, 0, 0, 0.25);
+  --shadow-postit-hover: 4px 16px 32px rgba(0, 0, 0, 0.55), 0 4px 10px rgba(0, 0, 0, 0.35);
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  background-color: var(--bg-board);
+  background-image: var(--bg-board-pattern);
+  background-size: 24px 24px;
+  color: var(--text-main);
+  font-family: var(--font-sans);
+  min-height: 100vh;
+  line-height: 1.5;
+  transition: background-color 0.3s ease, color 0.3s ease;
+}
+
+button {
+  font-family: inherit;
+  cursor: pointer;
+  border: none;
+  background: none;
+}
+
+input, textarea, select {
+  font-family: inherit;
+}
+
+/* Detalle de cinta adhesiva decorativa pastel */
+.tape-top {
+  position: absolute;
+  top: -10px;
+  left: 50%;
+  transform: translateX(-50%) rotate(-1.5deg);
+  width: 90px;
+  height: 22px;
+  background: rgba(255, 255, 255, 0.72);
+  border: 1px solid rgba(230, 220, 205, 0.6);
+  box-shadow: var(--shadow-tape);
+  z-index: 2;
+  pointer-events: none;
+  border-radius: 2px;
+  backdrop-filter: blur(2px);
+}
+
+[data-theme='dark'] .tape-top {
+  background: rgba(255, 255, 255, 0.12);
+  border-color: rgba(255, 255, 255, 0.15);
+}
+
+/* Enlaces limpios */
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+/* Estilo para los títulos manuscritos */
+.hand-title {
+  font-family: var(--font-hand);
+  letter-spacing: 0.02em;
+}

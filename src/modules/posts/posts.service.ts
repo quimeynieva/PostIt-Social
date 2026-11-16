@@ -1,0 +1,224 @@
+import {
+  Injectable,
+  NotFoundException,
+  ForbiddenException,
+  BadRequestException,
+} from '@nestjs/common';
+import { InjectModel } from '@nestjs/mongoose';
+import { Model, Types } from 'mongoose';
+import { Post, PostDocument } from './schemas/post.schema';
+import { CreatePostDto } from './dto/create-post.dto';
+import { QueryPostsDto } from './dto/query-posts.dto';
+
+@Injectable()
+export class PostsService {
+  constructor(
+    @InjectModel(Post.name) private readonly postModel: Model<PostDocument>,
+  ) {}
+
+  async create(createPostDto: CreatePostDto, authorId: string, imageUrl?: string): Promise<PostDocument> {
+    const newPost = new this.postModel({
+      title: createPostDto.title.trim(),
+      content: createPostDto.content.trim(),
+      imageUrl: imageUrl || '',
+      author: new Types.ObjectId(authorId),
+      likes: [],
+      isDeleted: false,
+    });
+
+    const saved = await newPost.save();
+    return await saved.populate('author', 'firstName lastName username avatarUrl role');
+  }
+
+  async findAll(query: QueryPostsDto) {
+    const limit = query.limit ? Math.max(1, parseInt(query.limit, 10)) : 6;
+    let offset = 0;
+
+    if (query.offset !== undefined) {
+      offset = Math.max(0, parseInt(query.offset, 10));
+    } else if (query.page !== undefined) {
+      const pageNum = Math.max(1, parseInt(query.page, 10));
+      offset = (pageNum - 1) * limit;
+    }
+
+    const filter: any = { isDeleted: false };
+    if (query.authorId) {
+      if (!Types.ObjectId.isValid(query.authorId)) {
+        throw new BadRequestException('El ID del autor no es válido.');
+      }
+      filter.author = new Types.ObjectId(query.authorId);
+    }
+
+    const total = await this.postModel.countDocuments(filter);
+    const totalPages = Math.ceil(total / limit) || 1;
+    const currentPage = Math.floor(offset / limit) + 1;
+
+    let posts: any[] = [];
+
+    if (query.sort === 'likes') {
+      // Ordenamiento por cantidad de "Me gusta" descendente
+      posts = await this.postModel.aggregate([
+        { $match: filter },
+        {
+          $addFields: {
+            likesCount: { $size: { $ifNull: ['$likes', []] } },
+          },
+        },
+        { $sort: { likesCount: -1, createdAt: -1 } },
+        { $skip: offset },
+        { $limit: limit },
+        {
+          $lookup: {
+            from: 'users',
+            localField: 'author',
+            foreignField: '_id',
+            as: 'author',
+          },
+        },
+        { $unwind: '$author' },
+        {
+          $project: {
+            title: 1,
+            content: 1,
+            imageUrl: 1,
+            likes: 1,
+            likesCount: 1,
+            isDeleted: 1,
+            createdAt: 1,
+            updatedAt: 1,
+            'author._id': 1,
+            'author.firstName': 1,
+            'author.lastName': 1,
+            'author.username': 1,
+            'author.avatarUrl': 1,
+            'author.role': 1,
+          },
+        },
+      ]);
+    } else {
+      // Ordenamiento por fecha más reciente por defecto
+      posts = await this.postModel
+        .find(filter)
+        .sort({ createdAt: -1 })
+        .skip(offset)
+        .limit(limit)
+        .populate('author', 'firstName lastName username avatarUrl role')
+        .exec();
+    }
+
+    return {
+      posts,
+      total,
+      page: currentPage,
+      totalPages,
+      limit,
+    };
+  }
+
+  async findLatestByUser(authorId: string): Promise<PostDocument[]> {
+    if (!Types.ObjectId.isValid(authorId)) {
+      throw new BadRequestException('Identificador de usuario inválido.');
+    }
+
+    return await this.postModel
+      .find({ author: new Types.ObjectId(authorId), isDeleted: false })
+      .sort({ createdAt: -1 })
+      .limit(3)
+      .populate('author', 'firstName lastName username avatarUrl role')
+      .exec();
+  }
+
+  async findById(id: string): Promise<PostDocument> {
+    if (!Types.ObjectId.isValid(id)) {
+      throw new BadRequestException('Identificador de publicación inválido.');
+    }
+
+    const post = await this.postModel
+      .findOne({ _id: new Types.ObjectId(id), isDeleted: false })
+      .populate('author', 'firstName lastName username avatarUrl role')
+      .exec();
+
+    if (!post) {
+      throw new NotFoundException('Publicación no encontrada.');
+    }
+
+    return post;
+  }
+
+  async softDelete(id: string, userId: string, userRole: string): Promise<{ message: string }> {
+    if (!Types.ObjectId.isValid(id)) {
+      throw new BadRequestException('Identificador de publicación inválido.');
+    }
+
+    const post = await this.postModel.findOne({
+      _id: new Types.ObjectId(id),
+      isDeleted: false,
+    });
+
+    if (!post) {
+      throw new NotFoundException('Publicación no encontrada o ya eliminada.');
+    }
+
+    const isAuthor = post.author.toString() === userId;
+    const isAdmin = userRole === 'administrador';
+
+    if (!isAuthor && !isAdmin) {
+      throw new ForbiddenException('No tienes permisos para eliminar esta publicación.');
+    }
+
+    post.isDeleted = true;
+    await post.save();
+
+    return {
+      message: 'Publicación eliminada correctamente.',
+    };
+  }
+
+  async addLike(id: string, userId: string): Promise<{ message: string; likesCount: number; isLiked: boolean }> {
+    if (!Types.ObjectId.isValid(id)) {
+      throw new BadRequestException('Identificador de publicación inválido.');
+    }
+
+    const userObjectId = new Types.ObjectId(userId);
+
+    const updated = await this.postModel.findOneAndUpdate(
+      { _id: new Types.ObjectId(id), isDeleted: false },
+      { $addToSet: { likes: userObjectId } },
+      { new: true },
+    );
+
+    if (!updated) {
+      throw new NotFoundException('Publicación no encontrada.');
+    }
+
+    return {
+      message: 'Me gusta agregado.',
+      likesCount: updated.likes.length,
+      isLiked: true,
+    };
+  }
+
+  async removeLike(id: string, userId: string): Promise<{ message: string; likesCount: number; isLiked: boolean }> {
+    if (!Types.ObjectId.isValid(id)) {
+      throw new BadRequestException('Identificador de publicación inválido.');
+    }
+
+    const userObjectId = new Types.ObjectId(userId);
+
+    const updated = await this.postModel.findOneAndUpdate(
+      { _id: new Types.ObjectId(id), isDeleted: false },
+      { $pull: { likes: userObjectId } },
+      { new: true },
+    );
+
+    if (!updated) {
+      throw new NotFoundException('Publicación no encontrada.');
+    }
+
+    return {
+      message: 'Me gusta eliminado.',
+      likesCount: updated.likes.length,
+      isLiked: false,
+    };
+  }
+}

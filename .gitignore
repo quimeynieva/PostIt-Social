@@ -1,0 +1,9 @@
+# Archivos de entorno
+.env
+
+# Dependencias de Node
+node_modules/
+dist/
+
+# Logs y base de datos local (si hubiera)
+npm-debug.log*

@@ -1,0 +1,247 @@
+<main class="detail-container">
+  <!-- Navegación de retorno -->
+  <div class="back-nav">
+    <a routerLink="/posts" class="btn-back">
+      <svg viewBox="0 0 24 24" width="18" height="18" stroke="currentColor" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round">
+        <line x1="19" y1="12" x2="5" y2="12"></line>
+        <polyline points="12 19 5 12 12 5"></polyline>
+      </svg>
+      <span>Volver al tablero</span>
+    </a>
+  </div>
+
+  @if (isLoading()) {
+    <div class="detail-loading">
+      <div class="loading-spinner"></div>
+      <p>Cargando nota adhesiva...</p>
+    </div>
+  } @else if (errorMessage()) {
+    <div class="detail-error">
+      <div class="error-note">
+        <div class="tape-top"></div>
+        <h2 class="error-title">Nota no disponible</h2>
+        <p class="error-desc">{{ errorMessage() }}</p>
+        <a routerLink="/posts" class="btn-return">Regresar al tablero</a>
+      </div>
+    </div>
+  } @else if (post()) {
+    <!-- Vista en grande de la publicación (Nota adhesiva central) -->
+    <article class="main-postit" [class]="'color-' + (post()?.color || 'yellow')">
+      <div class="tape-top"></div>
+
+      <!-- Cabecera de la nota principal -->
+      <header class="postit-header">
+        <div class="author-info">
+          <div class="author-avatar">
+            @if (getAuthorAvatar(post()?.author)) {
+              <img [src]="getAuthorAvatar(post()?.author)" [alt]="post()?.author?.firstName" class="avatar-img" />
+            } @else {
+              <span class="avatar-initials">{{ getAuthorInitials(post()?.author) }}</span>
+            }
+          </div>
+          <div class="author-meta">
+            <span class="author-name">{{ post()?.author?.firstName }} {{ post()?.author?.lastName }}</span>
+            <span class="post-date">{{ formatDate(post()?.createdAt) }}</span>
+          </div>
+        </div>
+
+        @if (canDeletePost()) {
+          <button type="button" class="btn-delete-post" (click)="showDeleteModal.set(true)" aria-label="Eliminar nota">
+            <svg viewBox="0 0 24 24" width="18" height="18" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="3 6 5 6 21 6"></polyline>
+              <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+            </svg>
+            <span>Eliminar</span>
+          </button>
+        }
+      </header>
+
+      <!-- Cuerpo de la nota principal -->
+      <div class="postit-body">
+        <h1 class="postit-title">{{ post()?.title }}</h1>
+        <p class="postit-content">{{ post()?.content }}</p>
+
+        @if (postsService.getImageUrl(post()?.imageUrl)) {
+          <div class="postit-image-box">
+            <img [src]="postsService.getImageUrl(post()?.imageUrl)" [alt]="post()?.title" class="postit-image" />
+          </div>
+        }
+      </div>
+
+      <!-- Barra de interacciones al pie -->
+      <footer class="postit-footer">
+        <button
+          type="button"
+          class="btn-like"
+          [class.liked]="userHasLiked()"
+          [disabled]="isLiking()"
+          (click)="toggleLike()"
+          [attr.aria-label]="userHasLiked() ? 'Quitar me gusta' : 'Dar me gusta'">
+          <svg
+            viewBox="0 0 24 24"
+            width="22"
+            height="22"
+            [attr.fill]="userHasLiked() ? '#ff4757' : 'none'"
+            [attr.stroke]="userHasLiked() ? '#ff4757' : 'currentColor'"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round">
+            <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
+          </svg>
+          <span class="likes-number">{{ likesCount() }}</span>
+        </button>
+
+        <span class="comments-counter">
+          {{ totalComments() }} {{ totalComments() === 1 ? 'comentario' : 'comentarios' }}
+        </span>
+      </footer>
+    </article>
+
+    <!-- Sección de Comentarios (Notas adhesivas apiladas debajo) -->
+    <section class="comments-section" aria-label="Sección de comentarios">
+      <div class="comments-section-header">
+        <h2 class="comments-title">Comentarios en esta nota</h2>
+        <span class="comments-pill">{{ totalComments() }}</span>
+      </div>
+
+      <!-- Formulario para escribir nuevo comentario -->
+      <div class="new-comment-box">
+        <div class="tape-mini"></div>
+        <form [formGroup]="commentForm" (ngSubmit)="onSubmitComment()" class="comment-form">
+          <textarea
+            formControlName="content"
+            rows="3"
+            placeholder="Escribe un comentario o respuesta a esta nota..."
+            maxlength="500"></textarea>
+          
+          <div class="comment-form-footer">
+            <span class="char-count">Máximo 500 caracteres</span>
+            <button
+              type="submit"
+              class="btn-submit-comment"
+              [disabled]="commentForm.invalid || isSubmittingComment()">
+              @if (isSubmittingComment()) {
+                <span>Enviando...</span>
+              } @else {
+                <span>Pegar comentario</span>
+              }
+            </button>
+          </div>
+        </form>
+      </div>
+
+      <!-- Lista de comentarios ordenados uno debajo del otro -->
+      <div class="comments-list">
+        @if (comments().length === 0 && !isCommentsLoading()) {
+          <div class="empty-comments-note">
+            <p>Todavía no hay comentarios en esta nota. ¡Sé el primero en dejar una respuesta!</p>
+          </div>
+        }
+
+        @for (comment of comments(); track comment._id) {
+          <article class="comment-note" [class]="'color-' + (comment.color || 'yellow')">
+            <header class="comment-header">
+              <div class="comment-author-info">
+                <div class="comment-avatar">
+                  @if (getAuthorAvatar(comment.author)) {
+                    <img [src]="getAuthorAvatar(comment.author)" [alt]="comment.author.firstName" class="avatar-img" />
+                  } @else {
+                    <span class="avatar-initials-small">{{ getAuthorInitials(comment.author) }}</span>
+                  }
+                </div>
+                <div class="comment-meta">
+                  <span class="comment-author-name">
+                    {{ comment.author.firstName }} {{ comment.author.lastName }}
+                  </span>
+                  <div class="comment-date-wrap">
+                    <span class="comment-date">{{ formatDate(comment.createdAt) }}</span>
+                    @if (comment.isEdited) {
+                      <span class="edited-tag">(Editado)</span>
+                    }
+                  </div>
+                </div>
+              </div>
+
+              <!-- Botón de edición si es el autor -->
+              @if (canEditComment(comment) && editingCommentId() !== comment._id) {
+                <button
+                  type="button"
+                  class="btn-edit-comment"
+                  (click)="startEditComment(comment)"
+                  aria-label="Editar comentario">
+                  <svg viewBox="0 0 24 24" width="14" height="14" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path>
+                    <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path>
+                  </svg>
+                  <span>Editar</span>
+                </button>
+              }
+            </header>
+
+            <!-- Cuerpo del comentario o modo edición -->
+            <div class="comment-body">
+              @if (editingCommentId() === comment._id) {
+                <div class="comment-edit-box">
+                  <textarea
+                    [value]="editContent()"
+                    (input)="onEditContentChange($event)"
+                    rows="3"
+                    maxlength="500"></textarea>
+                  <div class="edit-actions">
+                    <button type="button" class="btn-cancel-edit" (click)="cancelEditComment()">
+                      Cancelar
+                    </button>
+                    <button
+                      type="button"
+                      class="btn-save-edit"
+                      [disabled]="!editContent().trim() || isSavingEdit()"
+                      (click)="saveEditComment(comment._id)">
+                      @if (isSavingEdit()) {
+                        <span>Guardando...</span>
+                      } @else {
+                        <span>Guardar cambios</span>
+                      }
+                    </button>
+                  </div>
+                </div>
+              } @else {
+                <p class="comment-text">{{ comment.content }}</p>
+              }
+            </div>
+          </article>
+        }
+      </div>
+
+      <!-- Botón Cargar más comentarios -->
+      @if (hasMoreComments()) {
+        <div class="load-more-wrapper">
+          <button
+            type="button"
+            class="btn-load-more"
+            [disabled]="isCommentsLoading()"
+            (click)="loadMoreComments()">
+            @if (isCommentsLoading()) {
+              <span>Cargando más comentarios...</span>
+            } @else {
+              <span>Cargar más comentarios</span>
+            }
+          </button>
+        </div>
+      }
+    </section>
+  }
+</main>
+
+<!-- Modal de confirmación para eliminar publicación -->
+<app-modal
+  [isOpen]="showDeleteModal()"
+  title="Eliminar publicación"
+  message="¿Estás seguro de que deseas eliminar esta nota adhesiva? Esta acción no se puede deshacer."
+  confirmText="Eliminar nota"
+  cancelText="Cancelar"
+  [showCancelButton]="true"
+  color="pink"
+  (confirmed)="confirmDeletePost()"
+  (cancelled)="showDeleteModal.set(false)"
+  (closed)="showDeleteModal.set(false)">
+</app-modal>

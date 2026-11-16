@@ -1,0 +1,19 @@
+@if (showNavbar()) {
+  <app-navbar></app-navbar>
+}
+
+<router-outlet></router-outlet>
+
+<!-- Modal de control de sesión (aviso a los 10 minutos, 5 minutos antes de expirar el JWT) -->
+<app-modal
+  [isOpen]="sessionService.showWarningModal()"
+  title="Aviso de sesión"
+  message="Tu sesión está por expirar en 5 minutos. ¿Deseas extenderla?"
+  confirmText="Extender sesión"
+  cancelText="Ignorar"
+  [showCancelButton]="true"
+  color="yellow"
+  (confirmed)="sessionService.extendSession()"
+  (cancelled)="sessionService.dismissWarning()"
+  (closed)="sessionService.dismissWarning()">
+</app-modal>

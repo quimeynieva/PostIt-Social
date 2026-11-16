@@ -1,0 +1,103 @@
+<main class="profile-container">
+  <!-- Cabecera de perfil (Tarjeta Post-It de autor) -->
+  <section class="profile-card">
+    <div class="tape-top"></div>
+
+    <div class="profile-layout">
+      <!-- Avatar de gran escala -->
+      <div class="profile-avatar-wrapper">
+        <div class="profile-avatar">
+          @if (authService.getAvatarUrl(authService.currentUser())) {
+            <img [src]="authService.getAvatarUrl(authService.currentUser())" [alt]="authService.currentUser()?.firstName" class="avatar-img" />
+          } @else {
+            <span class="avatar-initials">{{ authService.getInitials(authService.currentUser()) }}</span>
+          }
+        </div>
+        <span class="role-badge">
+          {{ authService.currentUser()?.role === 'administrador' ? 'Administrador' : 'Usuario' }}
+        </span>
+      </div>
+
+      <!-- Datos del usuario -->
+      <div class="profile-info">
+        <span class="profile-tag">Perfil de usuario</span>
+        <h1 class="user-fullname">
+          {{ authService.currentUser()?.firstName }} {{ authService.currentUser()?.lastName }}
+        </h1>
+        <p class="user-handle">&#64;{{ authService.currentUser()?.username }}</p>
+
+        <!-- Biografía -->
+        <div class="bio-box">
+          <p class="bio-text">
+            {{ authService.currentUser()?.bio || 'Sin descripción personal todavía. ¡Puedes escribir historias y pegar notas en el tablero!' }}
+          </p>
+        </div>
+
+        <!-- Metadatos del perfil -->
+        <div class="profile-meta-grid">
+          <div class="meta-item">
+            <svg viewBox="0 0 24 24" width="16" height="16" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path>
+              <polyline points="22,6 12,13 2,6"></polyline>
+            </svg>
+            <span class="meta-value">{{ authService.currentUser()?.email }}</span>
+          </div>
+
+          <div class="meta-item">
+            <svg viewBox="0 0 24 24" width="16" height="16" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+              <line x1="16" y1="2" x2="16" y2="6"></line>
+              <line x1="8" y1="2" x2="8" y2="6"></line>
+              <line x1="3" y1="10" x2="21" y2="10"></line>
+            </svg>
+            <span class="meta-label">Nacimiento:</span>
+            <span class="meta-value">{{ formatBirthdate(authService.currentUser()?.birthdate) }}</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Sección: Mis últimas notas (hasta 3 publicaciones) -->
+  <section class="latest-posts-section">
+    <div class="section-header">
+      <div class="section-title-wrap">
+        <h2 class="section-title">Mis últimas notas</h2>
+        <span class="posts-count-pill">
+          {{ userPosts().length }} {{ userPosts().length === 1 ? 'nota' : 'notas' }}
+        </span>
+      </div>
+      <a routerLink="/posts" class="link-to-feed">
+        <span>Ir al tablero completo</span>
+        <svg viewBox="0 0 24 24" width="16" height="16" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="9 18 15 12 9 6"></polyline>
+        </svg>
+      </a>
+    </div>
+
+    @if (isLoading()) {
+      <div class="profile-loading">
+        <div class="loading-spinner"></div>
+        <p>Cargando tus notas recientes...</p>
+      </div>
+    } @else if (userPosts().length === 0) {
+      <div class="empty-user-posts">
+        <div class="empty-postit">
+          <div class="tape-top"></div>
+          <h3 class="empty-note-title">Aún no has pegado notas</h3>
+          <p class="empty-note-desc">Tus últimas 3 publicaciones aparecerán en este lugar para que las recuerdes siempre.</p>
+          <a routerLink="/posts" class="btn-create-first">
+            Pegar mi primera nota
+          </a>
+        </div>
+      </div>
+    } @else {
+      <!-- Cuadrícula CSS Grid de hasta 3 columnas -->
+      <div class="latest-posts-grid">
+        @for (post of userPosts(); track post._id) {
+          <app-post-card [post]="post" (deleted)="onPostDeleted($event)"></app-post-card>
+        }
+      </div>
+    }
+  </section>
+</main>

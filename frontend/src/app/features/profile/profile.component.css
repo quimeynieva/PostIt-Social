@@ -1,0 +1,306 @@
+.profile-container {
+  max-width: 1080px;
+  margin: 0 auto;
+  padding: 2.5rem 1.5rem 5rem;
+}
+
+/* Tarjeta principal de perfil */
+.profile-card {
+  position: relative;
+  background: var(--postit-blue);
+  border: 1px solid var(--postit-blue-border);
+  border-radius: var(--radius-postit);
+  padding: clamp(2rem, 4vw, 3rem);
+  box-shadow: var(--shadow-postit);
+  margin-bottom: 3.5rem;
+  transform: rotate(-0.5deg);
+  transition: transform 0.3s ease;
+}
+
+.profile-card:hover {
+  transform: rotate(0) translateY(-2px);
+  box-shadow: var(--shadow-postit-hover);
+}
+
+.profile-layout {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2rem;
+  text-align: center;
+}
+
+@media (min-width: 768px) {
+  .profile-layout {
+    flex-direction: row;
+    align-items: flex-start;
+    text-align: left;
+    gap: 3rem;
+  }
+}
+
+/* Avatar del perfil */
+.profile-avatar-wrapper {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.85rem;
+  flex-shrink: 0;
+}
+
+.profile-avatar {
+  width: 110px;
+  height: 110px;
+  border-radius: 50%;
+  background: var(--postit-pink);
+  border: 3px solid var(--postit-pink-border);
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.08);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.avatar-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.avatar-initials {
+  font-family: var(--font-hand);
+  font-size: 2.6rem;
+  font-weight: 700;
+  color: var(--color-primary);
+}
+
+.role-badge {
+  display: inline-block;
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  padding: 0.25rem 0.7rem;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.75);
+  border: 1px solid rgba(0, 0, 0, 0.1);
+  color: var(--text-dark);
+}
+
+/* Información del perfil */
+.profile-info {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.profile-tag {
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  color: var(--color-primary);
+}
+
+.user-fullname {
+  font-family: var(--font-hand);
+  font-size: clamp(2.2rem, 4.5vw, 3rem);
+  line-height: 1.1;
+  color: var(--text-dark);
+}
+
+.user-handle {
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  margin-bottom: 0.5rem;
+}
+
+.bio-box {
+  background: rgba(255, 255, 255, 0.6);
+  border: 1px solid rgba(0, 0, 0, 0.06);
+  border-radius: 12px;
+  padding: 1rem 1.25rem;
+  margin-bottom: 0.8rem;
+}
+
+[data-theme='dark'] .bio-box {
+  background: rgba(0, 0, 0, 0.2);
+  border-color: rgba(255, 255, 255, 0.08);
+}
+
+.bio-text {
+  font-size: 0.95rem;
+  line-height: 1.55;
+  color: var(--text-main);
+  white-space: pre-line;
+}
+
+.profile-meta-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.25rem;
+  margin-top: 0.25rem;
+}
+
+.meta-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-size: 0.85rem;
+  color: var(--text-muted);
+}
+
+.meta-label {
+  font-weight: 600;
+}
+
+.meta-value {
+  color: var(--text-dark);
+  font-weight: 500;
+}
+
+/* Sección de últimas historias */
+.latest-posts-section {
+  display: flex;
+  flex-direction: column;
+  gap: 1.75rem;
+}
+
+.section-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 1rem;
+  padding-bottom: 1rem;
+  border-bottom: 2px dashed var(--border-surface);
+}
+
+.section-title-wrap {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.section-title {
+  font-family: var(--font-hand);
+  font-size: 2.2rem;
+  line-height: 1;
+  color: var(--text-dark);
+}
+
+.posts-count-pill {
+  padding: 0.25rem 0.65rem;
+  border-radius: 999px;
+  background: var(--postit-yellow);
+  border: 1px solid var(--postit-yellow-border);
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: #856404;
+}
+
+.link-to-feed {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: var(--color-primary);
+  transition: transform 0.2s;
+}
+
+.link-to-feed:hover {
+  transform: translateX(3px);
+  color: var(--color-btn-cta-hover);
+}
+
+/* Cuadrícula de hasta 3 columnas para el perfil */
+.latest-posts-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+  max-width: 100%;
+  gap: 2rem;
+}
+
+@media (min-width: 992px) {
+  .latest-posts-grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+/* Estado de carga */
+.profile-loading {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 4rem 1.5rem;
+  gap: 1rem;
+  color: var(--text-muted);
+}
+
+.loading-spinner {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: 3px solid rgba(0, 0, 0, 0.08);
+  border-top-color: var(--color-btn-cta);
+  animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+/* Estado vacío de notas del usuario */
+.empty-user-posts {
+  display: flex;
+  justify-content: center;
+  padding: 2.5rem 1.5rem;
+}
+
+.empty-postit {
+  position: relative;
+  max-width: 480px;
+  width: 100%;
+  background: var(--postit-yellow);
+  border: 1px solid var(--postit-yellow-border);
+  border-radius: var(--radius-postit);
+  padding: 2.8rem 2rem 2.2rem;
+  text-align: center;
+  box-shadow: var(--shadow-postit);
+  transform: rotate(0.8deg);
+}
+
+.empty-note-title {
+  font-family: var(--font-hand);
+  font-size: 2rem;
+  color: var(--text-dark);
+  margin-bottom: 0.4rem;
+}
+
+.empty-note-desc {
+  font-size: 0.92rem;
+  color: var(--text-muted);
+  margin-bottom: 1.4rem;
+}
+
+.btn-create-first {
+  display: inline-block;
+  padding: 0.7rem 1.3rem;
+  background: var(--color-btn-cta);
+  color: #ffffff;
+  border-radius: var(--radius-btn);
+  font-size: 0.88rem;
+  font-weight: 700;
+  box-shadow: 0 4px 12px rgba(255, 117, 143, 0.35);
+  transition: all 0.2s;
+  text-decoration: none;
+}
+
+.btn-create-first:hover {
+  background: var(--color-btn-cta-hover);
+  transform: translateY(-2px);
+}
