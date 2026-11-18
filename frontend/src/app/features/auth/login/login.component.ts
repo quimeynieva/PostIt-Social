@@ -37,6 +37,21 @@ export class LoginComponent {
     this.showPassword.update((val) => !val);
   }
 
+  fillQuickLogin(role: 'admin' | 'usuario'): void {
+    if (role === 'admin') {
+      this.loginForm.patchValue({
+        login: 'admin@postit.com',
+        password: 'Admin1234',
+      });
+    } else {
+      this.loginForm.patchValue({
+        login: 'usuario@postit.com',
+        password: 'Usuario1234',
+      });
+    }
+    this.errorMessage.set(null);
+  }
+
   onSubmit(): void {
     const { login, password } = this.loginForm.value;
     const allEmpty = !login?.trim() && !password?.trim();

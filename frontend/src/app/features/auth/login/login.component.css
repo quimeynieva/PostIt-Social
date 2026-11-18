@@ -168,6 +168,75 @@
   cursor: not-allowed;
 }
 
+/* Sección de Acceso Rápido pastel */
+.quick-access-box {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.45rem;
+  margin-top: 0.25rem;
+  padding-top: 0.75rem;
+  border-top: 1px dashed rgba(0, 0, 0, 0.1);
+}
+
+[data-theme='dark'] .quick-access-box {
+  border-top-color: rgba(255, 255, 255, 0.12);
+}
+
+.quick-access-label {
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--text-muted);
+}
+
+.quick-access-buttons {
+  display: flex;
+  gap: 0.65rem;
+  width: 100%;
+}
+
+.btn-quick {
+  flex: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  padding: 0.55rem 0.75rem;
+  border-radius: var(--radius-btn);
+  font-size: 0.82rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.04);
+}
+
+.btn-quick:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.08);
+}
+
+.btn-quick-admin {
+  background: var(--postit-pink);
+  border: 1px solid var(--postit-pink-border);
+  color: #c2415d;
+}
+
+[data-theme='dark'] .btn-quick-admin {
+  color: #ff9fb0;
+}
+
+.btn-quick-user {
+  background: var(--postit-blue);
+  border: 1px solid var(--postit-blue-border);
+  color: #2b6cb0;
+}
+
+[data-theme='dark'] .btn-quick-user {
+  color: #a0d3f2;
+}
+
 .form-footer {
   text-align: center;
   font-size: 0.85rem;

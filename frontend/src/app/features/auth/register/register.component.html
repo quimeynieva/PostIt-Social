@@ -188,31 +188,20 @@
         </div>
       </div>
 
-      <!-- Fila 4: Fecha de Nacimiento y Perfil/Rol -->
-      <div class="form-row">
-        <div class="form-group">
-          <label for="reg-birthdate">Fecha de nacimiento</label>
-          <input
-            id="reg-birthdate"
-            type="date"
-            formControlName="birthdate" />
-          @if (registerForm.get('birthdate')?.touched && registerForm.get('birthdate')?.errors) {
-            <small class="field-error">
-              @if (registerForm.get('birthdate')?.hasError('required')) {
-                La fecha de nacimiento es obligatoria.
-              }
-            </small>
-          }
-        </div>
-
-        <div class="form-group">
-          <label for="reg-role">Perfil en la plataforma</label>
-          <select id="reg-role" formControlName="role">
-            <option value="usuario">Usuario estándar</option>
-            <option value="administrador">Administrador</option>
-          </select>
-          <span class="field-hint">Por defecto es usuario, pero puedes elegir administrador.</span>
-        </div>
+      <!-- Fila 4: Fecha de Nacimiento -->
+      <div class="form-group">
+        <label for="reg-birthdate">Fecha de nacimiento</label>
+        <input
+          id="reg-birthdate"
+          type="date"
+          formControlName="birthdate" />
+        @if (registerForm.get('birthdate')?.touched && registerForm.get('birthdate')?.errors) {
+          <small class="field-error">
+            @if (registerForm.get('birthdate')?.hasError('required')) {
+              La fecha de nacimiento es obligatoria.
+            }
+          </small>
+        }
       </div>
 
       <!-- Fila 5: Biografía / Descripción breve -->

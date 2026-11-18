@@ -80,7 +80,6 @@ export class RegisterComponent {
       repeatPassword: ['', Validators.required],
       birthdate: ['', Validators.required],
       bio: [''],
-      role: ['usuario'],
     },
     { validators: passwordMatchValidator },
   );
@@ -139,9 +138,6 @@ export class RegisterComponent {
     formData.append('birthdate', formValues.birthdate || '');
     if (formValues.bio) {
       formData.append('bio', formValues.bio.trim());
-    }
-    if (formValues.role) {
-      formData.append('role', formValues.role);
     }
 
     if (this.selectedFile) {

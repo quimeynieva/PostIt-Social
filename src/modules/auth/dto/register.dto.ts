@@ -51,8 +51,4 @@ export class RegisterDto {
   @IsOptional()
   @IsString({ message: 'La descripción breve debe ser una cadena de texto.' })
   bio?: string;
-
-  @IsOptional()
-  @IsString({ message: 'El rol debe ser una cadena de texto.' })
-  role?: string;
 }

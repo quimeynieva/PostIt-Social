@@ -29,7 +29,7 @@ export class AuthService {
       birthdate: registerDto.birthdate,
       bio: registerDto.bio ? registerDto.bio.trim() : '',
       avatarUrl: avatarPath || '',
-      role: registerDto.role === 'administrador' ? 'administrador' : 'usuario',
+      role: 'usuario',
       isActive: true,
     });
 

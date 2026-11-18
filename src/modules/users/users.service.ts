@@ -3,6 +3,8 @@ import {
   ConflictException,
   NotFoundException,
   BadRequestException,
+  OnModuleInit,
+  Logger,
 } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { Model, Types } from 'mongoose';
@@ -11,10 +13,70 @@ import { User, UserDocument } from './schemas/user.schema';
 import { CreateUserAdminDto } from './dto/create-user-admin.dto';
 
 @Injectable()
-export class UsersService {
+export class UsersService implements OnModuleInit {
+  private readonly logger = new Logger(UsersService.name);
+
   constructor(
     @InjectModel(User.name) private readonly userModel: Model<UserDocument>,
   ) {}
+
+  async onModuleInit(): Promise<void> {
+    await this.seedInitialUsers();
+  }
+
+  private async seedInitialUsers(): Promise<void> {
+    try {
+      // 1. Cuenta de Administrador de prueba
+      const adminExists = await this.userModel.findOne({
+        $or: [{ email: 'admin@postit.com' }, { username: 'admin' }],
+      });
+
+      if (!adminExists) {
+        const adminPassword = await bcrypt.hash('Admin1234', 10);
+        await this.userModel.create({
+          firstName: 'Admin',
+          lastName: 'PostIt',
+          email: 'admin@postit.com',
+          username: 'admin',
+          password: adminPassword,
+          birthdate: '1995-01-01',
+          bio: 'Cuenta de administración de PostIt.',
+          role: 'administrador',
+          isActive: true,
+          avatarUrl: '',
+        });
+        this.logger.log(
+          'Cuenta de prueba Administrador (admin@postit.com) creada exitosamente.',
+        );
+      }
+
+      // 2. Cuenta de Usuario común de prueba
+      const userExists = await this.userModel.findOne({
+        $or: [{ email: 'usuario@postit.com' }, { username: 'usuario' }],
+      });
+
+      if (!userExists) {
+        const userPassword = await bcrypt.hash('Usuario1234', 10);
+        await this.userModel.create({
+          firstName: 'Sofía',
+          lastName: 'Pérez',
+          email: 'usuario@postit.com',
+          username: 'usuario',
+          password: userPassword,
+          birthdate: '1998-05-15',
+          bio: '¡Hola! Me encanta compartir notas en PostIt.',
+          role: 'usuario',
+          isActive: true,
+          avatarUrl: '',
+        });
+        this.logger.log(
+          'Cuenta de prueba Usuario común (usuario@postit.com) creada exitosamente.',
+        );
+      }
+    } catch (error) {
+      this.logger.error('Error al verificar/crear cuentas de prueba iniciales:', error);
+    }
+  }
 
   async create(userData: Partial<User>): Promise<UserDocument> {
     const existingEmail = await this.userModel.findOne({

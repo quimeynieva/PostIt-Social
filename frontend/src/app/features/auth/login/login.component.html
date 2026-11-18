@@ -60,7 +60,7 @@
               </svg>
             } @else {
               <svg viewBox="0 0 24 24" width="18" height="18" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8z"></path>
                 <circle cx="12" cy="12" r="3"></circle>
               </svg>
             }
@@ -85,6 +85,35 @@
           <span>Iniciar sesión</span>
         }
       </button>
+
+      <!-- Sección de Acceso Rápido -->
+      <div class="quick-access-box">
+        <span class="quick-access-label">Acceso rápido</span>
+        <div class="quick-access-buttons">
+          <button
+            type="button"
+            class="btn-quick btn-quick-admin"
+            (click)="fillQuickLogin('admin')"
+            title="Autocompletar credenciales de administrador">
+            <svg viewBox="0 0 24 24" width="15" height="15" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"></path>
+            </svg>
+            <span>Administrador</span>
+          </button>
+
+          <button
+            type="button"
+            class="btn-quick btn-quick-user"
+            (click)="fillQuickLogin('usuario')"
+            title="Autocompletar credenciales de usuario estándar">
+            <svg viewBox="0 0 24 24" width="15" height="15" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+              <circle cx="12" cy="7" r="4"></circle>
+            </svg>
+            <span>Usuario</span>
+          </button>
+        </div>
+      </div>
 
       <footer class="form-footer">
         <p>¿No tienes una cuenta? <a routerLink="/register">Regístrate</a></p>
