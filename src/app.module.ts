@@ -11,6 +11,7 @@ import { AuthModule } from './modules/auth/auth.module';
 import { UsersModule } from './modules/users/users.module';
 import { PostsModule } from './modules/posts/posts.module';
 import { CloudinaryModule } from './modules/cloudinary/cloudinary.module';
+import { StatsModule } from './modules/stats/stats.module';
 
 dotenv.config();
 
@@ -28,6 +29,7 @@ const mongoUri = process.env.MONGODB_URI || 'mongodb://127.0.0.1:27017/postit_db
     UsersModule,
     PostsModule,
     CloudinaryModule,
+    StatsModule,
   ],
 })
 export class AppModule {}

@@ -1,5 +1,6 @@
 import { Routes } from '@angular/router';
 import { authGuard } from './core/guards/auth.guard';
+import { adminGuard } from './core/guards/admin.guard';
 
 export const routes: Routes = [
   // La ruta raíz redirige de inmediato a /login
@@ -7,7 +8,9 @@ export const routes: Routes = [
   {
     path: 'login',
     loadComponent: () =>
-      import('./features/auth/login/login.component').then((m) => m.LoginComponent),
+      import('./features/auth/login/login.component').then(
+        (m) => m.LoginComponent,
+      ),
   },
   {
     path: 'register',
@@ -23,7 +26,7 @@ export const routes: Routes = [
         (m) => m.LoadingComponent,
       ),
   },
-  // Pantallas base del sistema (Sprint 1)
+  // Publicaciones y Muro
   {
     path: 'posts',
     loadComponent: () =>
@@ -38,6 +41,7 @@ export const routes: Routes = [
       ),
     canActivate: [authGuard],
   },
+  // Perfil del usuario
   {
     path: 'profile',
     loadComponent: () =>
@@ -45,6 +49,28 @@ export const routes: Routes = [
         (m) => m.ProfileComponent,
       ),
     canActivate: [authGuard],
+  },
+  // Panel de administración (Sprint 4)
+  {
+    path: 'dashboard',
+    redirectTo: 'dashboard/usuarios',
+    pathMatch: 'full',
+  },
+  {
+    path: 'dashboard/usuarios',
+    loadComponent: () =>
+      import('./features/admin/users/admin-users.component').then(
+        (m) => m.AdminUsersComponent,
+      ),
+    canActivate: [authGuard, adminGuard],
+  },
+  {
+    path: 'dashboard/estadisticas',
+    loadComponent: () =>
+      import('./features/admin/stats/admin-stats.component').then(
+        (m) => m.AdminStatsComponent,
+      ),
+    canActivate: [authGuard, adminGuard],
   },
   { path: '**', redirectTo: 'login' },
 ];

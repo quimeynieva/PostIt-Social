@@ -1,0 +1,17 @@
+{
+  "name": "PostIt · Red Social",
+  "short_name": "PostIt",
+  "theme_color": "#ffdce5",
+  "background_color": "#fbf8f3",
+  "display": "standalone",
+  "scope": "/",
+  "start_url": "/",
+  "icons": [
+    {
+      "src": "favicon.svg",
+      "sizes": "192x192 512x512",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

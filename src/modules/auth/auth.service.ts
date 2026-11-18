@@ -1,6 +1,7 @@
 import {
   Injectable,
   UnauthorizedException,
+  ForbiddenException,
   BadRequestException,
 } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
@@ -58,7 +59,9 @@ export class AuthService {
     }
 
     if (!user.isActive) {
-      throw new UnauthorizedException('La cuenta de usuario se encuentra deshabilitada.');
+      throw new ForbiddenException(
+        'Tu cuenta se encuentra deshabilitada. No estás autorizado a ingresar.',
+      );
     }
 
     const isPasswordMatching = await bcrypt.compare(

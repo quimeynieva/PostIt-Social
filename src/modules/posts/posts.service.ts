@@ -7,6 +7,7 @@ import {
 import { InjectModel } from '@nestjs/mongoose';
 import { Model, Types } from 'mongoose';
 import { Post, PostDocument } from './schemas/post.schema';
+import { Comment, CommentDocument } from './schemas/comment.schema';
 import { CreatePostDto } from './dto/create-post.dto';
 import { QueryPostsDto } from './dto/query-posts.dto';
 
@@ -14,6 +15,8 @@ import { QueryPostsDto } from './dto/query-posts.dto';
 export class PostsService {
   constructor(
     @InjectModel(Post.name) private readonly postModel: Model<PostDocument>,
+    @InjectModel(Comment.name)
+    private readonly commentModel: Model<CommentDocument>,
   ) {}
 
   async create(createPostDto: CreatePostDto, authorId: string, imageUrl?: string): Promise<PostDocument> {
@@ -168,6 +171,12 @@ export class PostsService {
 
     post.isDeleted = true;
     await post.save();
+
+    // Baja lógica en cascada: marcar también los comentarios asociados como eliminados
+    await this.commentModel.updateMany(
+      { post: post._id },
+      { $set: { isDeleted: true } },
+    );
 
     return {
       message: 'Publicación eliminada correctamente.',

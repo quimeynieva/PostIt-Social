@@ -5,11 +5,19 @@ import { AuthService } from '../../core/services/auth.service';
 import { PostsService } from '../../core/services/posts.service';
 import { Post } from '../../core/models/post.model';
 import { PostCardComponent } from '../posts/components/post-card/post-card.component';
+import { RoleFormatPipe } from '../../shared/pipes/role-format.pipe';
+import { RoleBadgeStyleDirective } from '../../shared/directives/role-badge-style.directive';
 
 @Component({
   selector: 'app-profile',
   standalone: true,
-  imports: [CommonModule, RouterLink, PostCardComponent],
+  imports: [
+    CommonModule,
+    RouterLink,
+    PostCardComponent,
+    RoleFormatPipe,
+    RoleBadgeStyleDirective,
+  ],
   templateUrl: './profile.component.html',
   styleUrls: ['./profile.component.css'],
 })

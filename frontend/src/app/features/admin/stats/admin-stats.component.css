@@ -1,0 +1,244 @@
+.stats-page {
+  min-height: calc(100vh - 72px);
+  padding: 2.5rem 1.5rem;
+}
+
+.stats-container {
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+.stats-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.5rem;
+  margin-bottom: 2rem;
+  flex-wrap: wrap;
+}
+
+.page-title {
+  font-size: 2.6rem;
+  color: var(--text-dark);
+  line-height: 1.1;
+}
+
+.page-subtitle {
+  font-size: 0.95rem;
+  color: var(--text-muted);
+  margin-top: 0.25rem;
+}
+
+.btn-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.6rem 1.1rem;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-surface);
+  border-radius: var(--radius-btn);
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: var(--text-main);
+  box-shadow: 1px 2px 4px rgba(0, 0, 0, 0.04);
+  transition: all 0.2s ease;
+}
+
+.btn-back:hover {
+  transform: translateY(-2px);
+  box-shadow: 2px 4px 8px rgba(0, 0, 0, 0.08);
+}
+
+/* Tarjeta de filtro de fechas */
+.filter-card {
+  position: relative;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-surface);
+  border-radius: var(--radius-postit);
+  padding: 1.5rem 1.75rem;
+  box-shadow: var(--shadow-postit);
+  margin-bottom: 2.25rem;
+}
+
+.filter-tape {
+  position: absolute;
+  top: -8px;
+  left: 30px;
+  width: 70px;
+  height: 18px;
+  background: rgba(255, 255, 255, 0.7);
+  border: 1px solid rgba(230, 220, 205, 0.5);
+  border-radius: 2px;
+  pointer-events: none;
+}
+
+.filter-content {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1.5rem;
+  flex-wrap: wrap;
+}
+
+.filter-inputs {
+  display: flex;
+  align-items: center;
+  gap: 1.25rem;
+  flex-wrap: wrap;
+}
+
+.date-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.date-field label {
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--text-muted);
+}
+
+.date-field input[type='date'] {
+  padding: 0.55rem 0.85rem;
+  font-size: 0.9rem;
+  background: var(--bg-board);
+  border: 1px solid var(--border-surface);
+  border-radius: 8px;
+  color: var(--text-dark);
+  outline: none;
+  font-family: inherit;
+  transition: all 0.2s ease;
+}
+
+.date-field input[type='date']:focus {
+  background: #ffffff;
+  border-color: var(--color-btn-cta);
+  box-shadow: 0 0 0 3px rgba(255, 117, 143, 0.2);
+}
+
+.btn-reset {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.55rem 0.95rem;
+  background: var(--bg-board);
+  border: 1px dashed var(--border-surface);
+  border-radius: 8px;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  transition: all 0.2s ease;
+}
+
+.btn-reset:hover {
+  background: #ffffff;
+  color: var(--color-btn-cta);
+  border-color: var(--color-btn-cta);
+}
+
+/* Grilla de gráficos */
+.charts-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 2rem;
+}
+
+@media (max-width: 860px) {
+  .charts-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.full-width-card {
+  grid-column: 1 / -1;
+}
+
+/* Tarjetas individuales de gráficos estilo Post-It */
+.chart-card {
+  position: relative;
+  border-radius: var(--radius-postit);
+  padding: 2rem 1.75rem 1.75rem;
+  box-shadow: var(--shadow-postit);
+  display: flex;
+  flex-direction: column;
+}
+
+.color-yellow {
+  background: var(--postit-yellow);
+  border: 1px solid var(--postit-yellow-border);
+}
+
+.color-pink {
+  background: var(--postit-pink);
+  border: 1px solid var(--postit-pink-border);
+}
+
+.color-blue {
+  background: var(--postit-blue);
+  border: 1px solid var(--postit-blue-border);
+}
+
+.chart-card-tape {
+  position: absolute;
+  top: -8px;
+  left: 50%;
+  transform: translateX(-50%) rotate(-1deg);
+  width: 80px;
+  height: 20px;
+  background: rgba(255, 255, 255, 0.65);
+  border: 1px solid rgba(230, 220, 205, 0.5);
+  border-radius: 2px;
+  pointer-events: none;
+}
+
+.chart-card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 0.35rem;
+  flex-wrap: wrap;
+}
+
+.chart-title {
+  font-size: 1.8rem;
+  color: var(--text-dark);
+  line-height: 1.1;
+}
+
+.chart-badge {
+  display: inline-block;
+  font-size: 0.7rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  padding: 0.2rem 0.55rem;
+  background: rgba(255, 255, 255, 0.7);
+  border: 1px solid rgba(0, 0, 0, 0.08);
+  border-radius: 999px;
+  color: var(--text-dark);
+}
+
+[data-theme='dark'] .chart-badge {
+  background: rgba(0, 0, 0, 0.25);
+  border-color: rgba(255, 255, 255, 0.1);
+}
+
+.chart-description {
+  font-size: 0.85rem;
+  color: var(--text-muted);
+  margin-bottom: 1.25rem;
+}
+
+.canvas-wrapper {
+  position: relative;
+  width: 100%;
+  height: 280px;
+}
+
+.doughnut-wrapper {
+  height: 320px;
+}

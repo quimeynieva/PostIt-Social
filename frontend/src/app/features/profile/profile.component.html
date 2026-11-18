@@ -13,8 +13,8 @@
             <span class="avatar-initials">{{ authService.getInitials(authService.currentUser()) }}</span>
           }
         </div>
-        <span class="role-badge">
-          {{ authService.currentUser()?.role === 'administrador' ? 'Administrador' : 'Usuario' }}
+        <span [appRoleBadgeStyle]="authService.currentUser()?.role || 'usuario'">
+          {{ authService.currentUser()?.role | roleFormat }}
         </span>
       </div>
 

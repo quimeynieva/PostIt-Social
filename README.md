@@ -115,6 +115,35 @@ La aplicación cliente se ejecutará en: `http://localhost:4200`
   - **Edición en vivo:** Edición inline para comentarios propios con botones «Guardar cambios» y «Cancelar».
   - **Control de sesión:** Servicio `SessionService` con temporizador de 10 minutos que despliega un modal automático avisando que quedan 5 minutos antes de expirar el JWT, con opción de renovarlo vía `/auth/refresh` y redirección inmediata a `/login` ante respuestas 401.
 
+### Sprint 4 (Administración, Estadísticas, PWA, Pipes y Directivas):
+- **Backend (NestJS + MongoDB):**
+  - **`AdminGuard`:** Guard estricto que valida el rol `'administrador'` del payload JWT (retorna `403 Forbidden` si no posee dicho rol).
+  - **Módulo de Usuarios (`/users`):**
+    - `GET /users`: Listado completo de usuarios sin hashes de contraseña.
+    - `POST /users`: Alta de usuarios con rol asignable (`usuario` o `administrador`) y subida de avatar a Cloudinary.
+    - `DELETE /users/:id`: Baja lógica (`isActive = false`).
+    - `POST /users/:id/enable`: Reactivación de cuenta (`isActive = true`).
+    - Validación en login (`POST /auth/login`): Rechaza usuarios deshabilitados con `403 Forbidden`.
+  - **Baja lógica en cascada:** Al dar de baja una publicación (`DELETE /posts/:id`), se marcan como eliminados (`isDeleted = true`) todos sus comentarios asociados.
+  - **Controlador de Estadísticas (`/stats`):** Filtro por rango de fechas (`startDate`, `endDate`) mediante agregaciones de MongoDB:
+    - `GET /stats/posts-by-user`: Cantidad de publicaciones por usuario.
+    - `GET /stats/comments-by-date`: Cantidad de comentarios por día/fecha.
+    - `GET /stats/comments-by-post`: Cantidad de comentarios por publicación.
+- **Frontend (Angular + CSS Puro):**
+  - **`adminGuard`:** Protección de rutas `/dashboard/usuarios` y `/dashboard/estadisticas`.
+  - **Navbar dinámico:** Accesos «Usuarios» y «Estadísticas» visibles únicamente para administradores.
+  - **Panel de Usuarios (`/dashboard/usuarios`):** Tarjetas estilo Post-it, selector con 2 radio buttons para rol, subida de foto y conmutador Habilitar/Deshabilitar con modal de confirmación.
+  - **Panel de Estadísticas (`/dashboard/estadisticas`):** Selector de rango de fechas con Chart.js (gráfico de barras, gráfico de líneas y gráfico de dona) en colores pastel de PostIt.
+  - **PWA:** Service Worker (`@angular/service-worker`), Web App Manifest (`manifest.webmanifest`) y metadatos para instalación como app nativa.
+  - **3 Pipes Standalone:**
+    - `relativeTime`: Fechas relativas amigables («Hace 5 minutos», «Ayer», etc.).
+    - `truncate`: Recorte de textos largos con puntos suspensivos configurables.
+    - `roleFormat`: Formateo limpio del rol del usuario (`Administrador` / `Usuario`).
+  - **3 Directivas Standalone:**
+    - `appStickyNoteTilt`: Inclinación orgánica sutil de notas adhesivas con alisado al hover.
+    - `appClickOutside`: Detección de clics externos para cierre automático de menús.
+    - `appRoleBadgeStyle`: Estilizado dinámico en pastilla pastel según rol.
+
 ### Integración de Cloudinary y Despliegue en Producción:
 - **Backend (Render):**
   - Módulo `CloudinaryModule` y servicio `CloudinaryService` para subida persistente a Cloudinary con `memoryStorage()` (eliminando la dependencia de almacenamiento local efímero `/uploads`).

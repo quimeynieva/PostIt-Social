@@ -7,11 +7,12 @@ import { AuthService } from '../../../core/services/auth.service';
 import { Post } from '../../../core/models/post.model';
 import { Comment } from '../../../core/models/comment.model';
 import { ModalComponent } from '../../../shared/components/modal/modal.component';
+import { RelativeTimePipe } from '../../../shared/pipes/relative-time.pipe';
 
 @Component({
   selector: 'app-post-detail',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, RouterLink, ModalComponent],
+  imports: [CommonModule, ReactiveFormsModule, RouterLink, ModalComponent, RelativeTimePipe],
   templateUrl: './post-detail.component.html',
   styleUrls: ['./post-detail.component.css'],
 })

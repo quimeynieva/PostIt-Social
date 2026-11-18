@@ -1,4 +1,4 @@
-<article class="postit-note" [ngClass]="'color-' + (post.color || 'yellow')">
+<article class="postit-note" [ngClass]="'color-' + (post.color || 'yellow')" appStickyNoteTilt>
   <!-- Detalle superior de cinta adhesiva pastel -->
   <div class="tape-top"></div>
 
@@ -14,13 +14,13 @@
       </div>
       <div class="author-meta">
         <span class="author-name">{{ post.author.firstName }} {{ post.author.lastName }}</span>
-        <span class="note-date">{{ formatDate(post.createdAt) }}</span>
+        <span class="note-date">{{ post.createdAt | relativeTime }}</span>
       </div>
     </div>
 
-    <!-- Menú contextual para eliminar (solo visible si autor o admin) -->
+    <!-- Menú contextual para eliminar (solo visible si autor o admin) con ClickOutside -->
     @if (canDelete()) {
-      <div class="options-wrapper">
+      <div class="options-wrapper" (appClickOutside)="closeMenu()">
         <button
           type="button"
           class="btn-options"
@@ -36,7 +36,7 @@
         </button>
 
         @if (menuOpen()) {
-          <div class="context-menu" (mouseleave)="closeMenu()">
+          <div class="context-menu">
             <button type="button" class="menu-item text-danger" (click)="openDeleteModal()">
               <svg viewBox="0 0 24 24" width="16" height="16" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round">
                 <polyline points="3 6 5 6 21 6"></polyline>
@@ -53,7 +53,7 @@
   <!-- Contenido de la nota -->
   <div class="note-body">
     <h2 class="note-title">{{ post.title }}</h2>
-    <p class="note-content">{{ post.content }}</p>
+    <p class="note-content">{{ post.content | truncate: 220 }}</p>
 
     <!-- Imagen opcional enmarcada -->
     @if (getPostImageUrl()) {
@@ -63,49 +63,55 @@
     }
   </div>
 
-  <!-- Barra de interacciones al pie -->
+  <!-- Pie de la nota con botón Me gusta y enlace a detalle -->
   <footer class="note-footer">
-    <a [routerLink]="['/posts', post._id]" class="btn-comments" aria-label="Ver detalles y comentarios">
-      <svg viewBox="0 0 24 24" width="18" height="18" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round">
-        <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h4"></path>
-      </svg>
-      <span>Comentarios</span>
-    </a>
+    <div class="footer-left">
+      <button
+        type="button"
+        class="btn-like"
+        [class.liked]="userHasLiked()"
+        (click)="toggleLike()"
+        [attr.aria-label]="userHasLiked() ? 'Quitar me gusta' : 'Dar me gusta'">
+        <!-- Corazón SVG trazado a mano -->
+        <svg
+          class="heart-icon"
+          viewBox="0 0 24 24"
+          width="20"
+          height="20"
+          [attr.fill]="userHasLiked() ? 'currentColor' : 'none'"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round">
+          <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
+        </svg>
+        <span class="likes-count">{{ likesCount() }}</span>
+      </button>
 
-    <button
-      type="button"
-      class="btn-like"
-      [class.liked]="userHasLiked()"
-      [disabled]="isLiking()"
-      (click)="toggleLike()"
-      [attr.aria-label]="userHasLiked() ? 'Quitar me gusta' : 'Dar me gusta'">
-      <!-- Icono SVG Corazón (sin emojis) -->
-      <svg
-        viewBox="0 0 24 24"
-        width="20"
-        height="20"
-        [attr.fill]="userHasLiked() ? '#ff4757' : 'none'"
-        [attr.stroke]="userHasLiked() ? '#ff4757' : 'currentColor'"
-        stroke-width="2"
-        stroke-linecap="round"
-        stroke-linejoin="round">
-        <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
-      </svg>
-      <span class="likes-count">{{ likesCount() }}</span>
-    </button>
+      <a [routerLink]="['/posts', post._id]" class="btn-comments-link" aria-label="Ver comentarios y detalle">
+        <svg viewBox="0 0 24 24" width="18" height="18" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+        </svg>
+        <span>Comentarios</span>
+      </a>
+    </div>
+
+    <a [routerLink]="['/posts', post._id]" class="btn-read-more">
+      <span>Ver nota</span>
+    </a>
   </footer>
 </article>
 
-<!-- Modal personalizado para confirmación de eliminación (sin confirm() nativo) -->
+<!-- Modal personalizado para confirmación de eliminación -->
 <app-modal
   [isOpen]="showDeleteModal()"
   title="Eliminar publicación"
-  message="¿Deseas retirar esta nota adhesiva del tablero? Esta acción no se puede deshacer."
-  confirmText="Eliminar"
-  cancelText="Cancelar"
+  message="¿Estás seguro de que deseas eliminar esta nota adhesiva? Esta acción no se puede deshacer."
+  confirmText="Sí, eliminar"
+  cancelText="Conservar nota"
   [showCancelButton]="true"
   color="pink"
   (confirmed)="confirmDelete()"
-  (cancelled)="showDeleteModal.set(false)"
-  (closed)="showDeleteModal.set(false)">
+  (cancelled)="closeDeleteModal()"
+  (closed)="closeDeleteModal()">
 </app-modal>

@@ -41,7 +41,7 @@
           </div>
           <div class="author-meta">
             <span class="author-name">{{ post()?.author?.firstName }} {{ post()?.author?.lastName }}</span>
-            <span class="post-date">{{ formatDate(post()?.createdAt) }}</span>
+            <span class="post-date">{{ post()?.createdAt | relativeTime }}</span>
           </div>
         </div>
 
@@ -154,7 +154,7 @@
                     {{ comment.author.firstName }} {{ comment.author.lastName }}
                   </span>
                   <div class="comment-date-wrap">
-                    <span class="comment-date">{{ formatDate(comment.createdAt) }}</span>
+                    <span class="comment-date">{{ comment.createdAt | relativeTime }}</span>
                     @if (comment.isEdited) {
                       <span class="edited-tag">(Editado)</span>
                     }
