@@ -8,6 +8,8 @@ export interface Comment {
   content: string;
   isEdited: boolean;
   isDeleted?: boolean;
+  parentComment?: string | null;
+  replies?: Comment[];
   createdAt: string;
   updatedAt: string;
   color?: PostItColor;

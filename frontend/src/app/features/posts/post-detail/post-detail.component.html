@@ -130,7 +130,7 @@
         </form>
       </div>
 
-      <!-- Lista de comentarios ordenados uno debajo del otro -->
+      <!-- Lista de comentarios ordenados uno debajo del otro con soporte para respuestas anidadas -->
       <div class="comments-list">
         @if (comments().length === 0 && !isCommentsLoading()) {
           <div class="empty-comments-note">
@@ -162,20 +162,35 @@
                 </div>
               </div>
 
-              <!-- Botón de edición si es el autor -->
-              @if (canEditComment(comment) && editingCommentId() !== comment._id) {
+              <div class="comment-actions">
+                <!-- Botón Responder a este comentario -->
                 <button
                   type="button"
-                  class="btn-edit-comment"
-                  (click)="startEditComment(comment)"
-                  aria-label="Editar comentario">
+                  class="btn-reply-comment"
+                  (click)="startReply(comment._id)"
+                  aria-label="Responder a este comentario">
                   <svg viewBox="0 0 24 24" width="14" height="14" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round">
-                    <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path>
-                    <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path>
+                    <polyline points="9 17 4 12 9 7"></polyline>
+                    <path d="M20 18v-2a4 4 0 0 0-4-4H4"></path>
                   </svg>
-                  <span>Editar</span>
+                  <span>Responder</span>
                 </button>
-              }
+
+                <!-- Botón de edición si es el autor -->
+                @if (canEditComment(comment) && editingCommentId() !== comment._id) {
+                  <button
+                    type="button"
+                    class="btn-edit-comment"
+                    (click)="startEditComment(comment)"
+                    aria-label="Editar comentario">
+                    <svg viewBox="0 0 24 24" width="14" height="14" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path>
+                      <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path>
+                    </svg>
+                    <span>Editar</span>
+                  </button>
+                }
+              </div>
             </header>
 
             <!-- Cuerpo del comentario o modo edición -->
@@ -208,6 +223,112 @@
                 <p class="comment-text">{{ comment.content }}</p>
               }
             </div>
+
+            <!-- Formulario inline para responder -->
+            @if (replyingToCommentId() === comment._id) {
+              <div class="inline-reply-box">
+                <div class="reply-input-wrapper">
+                  <textarea
+                    [value]="replyContent()"
+                    (input)="onReplyContentChange($event)"
+                    rows="2"
+                    placeholder="Escribe tu respuesta a este comentario..."
+                    maxlength="500"></textarea>
+                  <div class="reply-actions">
+                    <button type="button" class="btn-cancel-reply" (click)="cancelReply()">
+                      Cancelar
+                    </button>
+                    <button
+                      type="button"
+                      class="btn-submit-reply"
+                      [disabled]="!replyContent().trim() || isSubmittingReply()"
+                      (click)="submitReply(comment._id)">
+                      @if (isSubmittingReply()) {
+                        <span>Respondiendo...</span>
+                      } @else {
+                        <span>Responder</span>
+                      }
+                    </button>
+                  </div>
+                </div>
+              </div>
+            }
+
+            <!-- Hilo de respuestas anidadas debajo del comentario principal -->
+            @if (comment.replies && comment.replies.length > 0) {
+              <div class="replies-thread">
+                @for (reply of comment.replies; track reply._id) {
+                  <article class="reply-note" [class]="'color-' + (reply.color || 'pink')">
+                    <header class="comment-header reply-header">
+                      <div class="comment-author-info">
+                        <div class="comment-avatar reply-avatar">
+                          @if (getAuthorAvatar(reply.author)) {
+                            <img [src]="getAuthorAvatar(reply.author)" [alt]="reply.author.firstName" class="avatar-img" />
+                          } @else {
+                            <span class="avatar-initials-small">{{ getAuthorInitials(reply.author) }}</span>
+                          }
+                        </div>
+                        <div class="comment-meta">
+                          <span class="comment-author-name">
+                            {{ reply.author.firstName }} {{ reply.author.lastName }}
+                          </span>
+                          <div class="comment-date-wrap">
+                            <span class="comment-date">{{ reply.createdAt | relativeTime }}</span>
+                            @if (reply.isEdited) {
+                              <span class="edited-tag">(Editado)</span>
+                            }
+                          </div>
+                        </div>
+                      </div>
+
+                      @if (canEditComment(reply) && editingCommentId() !== reply._id) {
+                        <button
+                          type="button"
+                          class="btn-edit-comment"
+                          (click)="startEditComment(reply)"
+                          aria-label="Editar respuesta">
+                          <svg viewBox="0 0 24 24" width="13" height="13" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path>
+                            <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path>
+                          </svg>
+                          <span>Editar</span>
+                        </button>
+                      }
+                    </header>
+
+                    <div class="comment-body reply-body">
+                      @if (editingCommentId() === reply._id) {
+                        <div class="comment-edit-box">
+                          <textarea
+                            [value]="editContent()"
+                            (input)="onEditContentChange($event)"
+                            rows="2"
+                            maxlength="500"></textarea>
+                          <div class="edit-actions">
+                            <button type="button" class="btn-cancel-edit" (click)="cancelEditComment()">
+                              Cancelar
+                            </button>
+                            <button
+                              type="button"
+                              class="btn-save-edit"
+                              [disabled]="!editContent().trim() || isSavingEdit()"
+                              (click)="saveEditComment(reply._id)">
+                              @if (isSavingEdit()) {
+                                <span>Guardando...</span>
+                              } @else {
+                                <span>Guardar</span>
+                              }
+                            </button>
+                          </div>
+                        </div>
+                      } @else {
+                        <p class="comment-text reply-text">{{ reply.content }}</p>
+                      }
+                    </div>
+                  </article>
+                }
+              </div>
+            }
           </article>
         }
       </div>

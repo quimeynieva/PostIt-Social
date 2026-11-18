@@ -19,7 +19,11 @@ export class PostsService {
     private readonly commentModel: Model<CommentDocument>,
   ) {}
 
-  async create(createPostDto: CreatePostDto, authorId: string, imageUrl?: string): Promise<PostDocument> {
+  async create(
+    createPostDto: CreatePostDto,
+    authorId: string,
+    imageUrl?: string,
+  ): Promise<PostDocument> {
     const newPost = new this.postModel({
       title: createPostDto.title.trim(),
       content: createPostDto.content.trim(),
@@ -30,7 +34,10 @@ export class PostsService {
     });
 
     const saved = await newPost.save();
-    return await saved.populate('author', 'firstName lastName username avatarUrl role');
+    return await saved.populate(
+      'author',
+      'firstName lastName username avatarUrl role',
+    );
   }
 
   async findAll(query: QueryPostsDto) {
@@ -56,11 +63,10 @@ export class PostsService {
     const totalPages = Math.ceil(total / limit) || 1;
     const currentPage = Math.floor(offset / limit) + 1;
 
-    let posts: any[] = [];
+    let rawPosts: any[] = [];
 
     if (query.sort === 'likes') {
-      // Ordenamiento por cantidad de "Me gusta" descendente
-      posts = await this.postModel.aggregate([
+      rawPosts = await this.postModel.aggregate([
         { $match: filter },
         {
           $addFields: {
@@ -99,8 +105,7 @@ export class PostsService {
         },
       ]);
     } else {
-      // Ordenamiento por fecha más reciente por defecto
-      posts = await this.postModel
+      rawPosts = await this.postModel
         .find(filter)
         .sort({ createdAt: -1 })
         .skip(offset)
@@ -108,6 +113,40 @@ export class PostsService {
         .populate('author', 'firstName lastName username avatarUrl role')
         .exec();
     }
+
+    // Calcular comentarios activos para cada publicación
+    const postIds = rawPosts.map((p) => p._id);
+    const commentCounts = await this.commentModel.aggregate([
+      {
+        $match: {
+          post: { $in: postIds },
+          isDeleted: false,
+        },
+      },
+      {
+        $group: {
+          _id: '$post',
+          count: { $sum: 1 },
+        },
+      },
+    ]);
+
+    const countMap: Record<string, number> = {};
+    for (const item of commentCounts) {
+      countMap[item._id.toString()] = item.count;
+    }
+
+    const posts = rawPosts.map((p) => {
+      const pObj = typeof p.toObject === 'function' ? p.toObject() : { ...p };
+      return {
+        ...pObj,
+        likesCount:
+          pObj.likesCount !== undefined
+            ? pObj.likesCount
+            : pObj.likes?.length || 0,
+        commentsCount: countMap[pObj._id.toString()] || 0,
+      };
+    });
 
     return {
       posts,
@@ -118,20 +157,50 @@ export class PostsService {
     };
   }
 
-  async findLatestByUser(authorId: string): Promise<PostDocument[]> {
+  async findLatestByUser(authorId: string): Promise<any[]> {
     if (!Types.ObjectId.isValid(authorId)) {
       throw new BadRequestException('Identificador de usuario inválido.');
     }
 
-    return await this.postModel
+    const posts = await this.postModel
       .find({ author: new Types.ObjectId(authorId), isDeleted: false })
       .sort({ createdAt: -1 })
       .limit(3)
       .populate('author', 'firstName lastName username avatarUrl role')
       .exec();
+
+    const postIds = posts.map((p) => p._id);
+    const commentCounts = await this.commentModel.aggregate([
+      {
+        $match: {
+          post: { $in: postIds },
+          isDeleted: false,
+        },
+      },
+      {
+        $group: {
+          _id: '$post',
+          count: { $sum: 1 },
+        },
+      },
+    ]);
+
+    const countMap: Record<string, number> = {};
+    for (const item of commentCounts) {
+      countMap[item._id.toString()] = item.count;
+    }
+
+    return posts.map((p) => {
+      const pObj = p.toObject();
+      return {
+        ...pObj,
+        likesCount: pObj.likes?.length || 0,
+        commentsCount: countMap[pObj._id.toString()] || 0,
+      };
+    });
   }
 
-  async findById(id: string): Promise<PostDocument> {
+  async findById(id: string): Promise<any> {
     if (!Types.ObjectId.isValid(id)) {
       throw new BadRequestException('Identificador de publicación inválido.');
     }
@@ -145,10 +214,24 @@ export class PostsService {
       throw new NotFoundException('Publicación no encontrada.');
     }
 
-    return post;
+    const commentsCount = await this.commentModel.countDocuments({
+      post: post._id,
+      isDeleted: false,
+    });
+
+    const postObj = post.toObject();
+    return {
+      ...postObj,
+      likesCount: postObj.likes?.length || 0,
+      commentsCount,
+    };
   }
 
-  async softDelete(id: string, userId: string, userRole: string): Promise<{ message: string }> {
+  async softDelete(
+    id: string,
+    userId: string,
+    userRole: string,
+  ): Promise<{ message: string }> {
     if (!Types.ObjectId.isValid(id)) {
       throw new BadRequestException('Identificador de publicación inválido.');
     }
@@ -166,7 +249,9 @@ export class PostsService {
     const isAdmin = userRole === 'administrador';
 
     if (!isAuthor && !isAdmin) {
-      throw new ForbiddenException('No tienes permisos para eliminar esta publicación.');
+      throw new ForbiddenException(
+        'No tienes permisos para eliminar esta publicación.',
+      );
     }
 
     post.isDeleted = true;
@@ -183,7 +268,10 @@ export class PostsService {
     };
   }
 
-  async addLike(id: string, userId: string): Promise<{ message: string; likesCount: number; isLiked: boolean }> {
+  async addLike(
+    id: string,
+    userId: string,
+  ): Promise<{ message: string; likesCount: number; isLiked: boolean }> {
     if (!Types.ObjectId.isValid(id)) {
       throw new BadRequestException('Identificador de publicación inválido.');
     }
@@ -207,7 +295,10 @@ export class PostsService {
     };
   }
 
-  async removeLike(id: string, userId: string): Promise<{ message: string; likesCount: number; isLiked: boolean }> {
+  async removeLike(
+    id: string,
+    userId: string,
+  ): Promise<{ message: string; likesCount: number; isLiked: boolean }> {
     if (!Types.ObjectId.isValid(id)) {
       throw new BadRequestException('Identificador de publicación inválido.');
     }

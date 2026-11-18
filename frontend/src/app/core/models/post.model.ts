@@ -10,6 +10,7 @@ export interface Post {
   author: User;
   likes: string[];
   likesCount?: number;
+  commentsCount?: number;
   isDeleted: boolean;
   createdAt: string;
   updatedAt: string;

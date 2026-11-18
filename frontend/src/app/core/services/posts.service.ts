@@ -122,13 +122,21 @@ export class PostsService {
         comments: res.comments.map((comment, idx) => ({
           ...comment,
           color: this.getColorForId(comment._id, idx + 1),
+          replies: (comment.replies || []).map((reply, rIdx) => ({
+            ...reply,
+            color: this.getColorForId(reply._id, rIdx + 2),
+          })),
         })),
       })),
     );
   }
 
-  addComment(postId: string, content: string): Observable<Comment> {
-    return this.http.post<Comment>(`${this.apiUrl}/posts/${postId}/comments`, { content }).pipe(
+  addComment(postId: string, content: string, parentCommentId?: string): Observable<Comment> {
+    const body: { content: string; parentCommentId?: string } = { content };
+    if (parentCommentId) {
+      body.parentCommentId = parentCommentId;
+    }
+    return this.http.post<Comment>(`${this.apiUrl}/posts/${postId}/comments`, body).pipe(
       map((comment) => ({
         ...comment,
         color: this.getColorForId(comment._id),

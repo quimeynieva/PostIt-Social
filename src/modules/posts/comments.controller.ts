@@ -27,7 +27,7 @@ export class CommentsController {
     @Query('limit') limit?: string,
     @Query('offset') offset?: string,
     @Query('page') page?: string,
-  ) {
+  ): Promise<any> {
     return this.commentsService.findByPost(postId, limit, offset, page);
   }
 

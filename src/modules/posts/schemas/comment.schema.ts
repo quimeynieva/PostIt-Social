@@ -16,6 +16,9 @@ export class Comment {
   @Prop({ required: true, trim: true })
   content: string;
 
+  @Prop({ type: Types.ObjectId, ref: 'Comment', default: null, index: true })
+  parentComment: Types.ObjectId | null;
+
   @Prop({ default: false })
   isEdited: boolean;
 

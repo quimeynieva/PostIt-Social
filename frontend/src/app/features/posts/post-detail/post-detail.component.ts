@@ -51,6 +51,11 @@ export class PostDetailComponent implements OnInit {
   readonly editContent = signal<string>('');
   readonly isSavingEdit = signal<boolean>(false);
 
+  // Respuesta anidada a comentarios
+  readonly replyingToCommentId = signal<string | null>(null);
+  readonly replyContent = signal<string>('');
+  readonly isSubmittingReply = signal<boolean>(false);
+
   // Modal de confirmación para eliminar publicación
   readonly showDeleteModal = signal<boolean>(false);
 
@@ -158,13 +163,63 @@ export class PostDetailComponent implements OnInit {
     this.postsService.addComment(currentPost._id, content).subscribe({
       next: (newComment) => {
         this.commentForm.reset();
-        this.comments.update((list) => [newComment, ...list]);
+        const commentWithReplies: Comment = {
+          ...newComment,
+          replies: [],
+        };
+        this.comments.update((list) => [commentWithReplies, ...list]);
         this.totalComments.update((t) => t + 1);
         this.isSubmittingComment.set(false);
       },
       error: (err) => {
         this.isSubmittingComment.set(false);
         console.error('Error al enviar comentario:', err);
+      },
+    });
+  }
+
+  startReply(commentId: string): void {
+    this.replyingToCommentId.set(commentId);
+    this.replyContent.set('');
+  }
+
+  cancelReply(): void {
+    this.replyingToCommentId.set(null);
+    this.replyContent.set('');
+  }
+
+  onReplyContentChange(event: Event): void {
+    const textarea = event.target as HTMLTextAreaElement;
+    this.replyContent.set(textarea.value);
+  }
+
+  submitReply(parentCommentId: string): void {
+    const currentPost = this.post();
+    const content = this.replyContent().trim();
+    if (!currentPost || !content || this.isSubmittingReply()) return;
+
+    this.isSubmittingReply.set(true);
+    this.postsService.addComment(currentPost._id, content, parentCommentId).subscribe({
+      next: (newReply) => {
+        this.comments.update((list) =>
+          list.map((c) => {
+            if (c._id === parentCommentId) {
+              const currentReplies = c.replies || [];
+              return {
+                ...c,
+                replies: [...currentReplies, newReply],
+              };
+            }
+            return c;
+          }),
+        );
+        this.totalComments.update((t) => t + 1);
+        this.isSubmittingReply.set(false);
+        this.cancelReply();
+      },
+      error: (err) => {
+        this.isSubmittingReply.set(false);
+        console.error('Error al enviar respuesta al comentario:', err);
       },
     });
   }
@@ -192,7 +247,20 @@ export class PostDetailComponent implements OnInit {
     this.postsService.updateComment(commentId, updatedText).subscribe({
       next: (updatedComment) => {
         this.comments.update((list) =>
-          list.map((c) => (c._id === commentId ? { ...c, content: updatedComment.content, isEdited: true } : c)),
+          list.map((c) => {
+            if (c._id === commentId) {
+              return { ...c, content: updatedComment.content, isEdited: true };
+            }
+            if (c.replies && c.replies.some((r) => r._id === commentId)) {
+              return {
+                ...c,
+                replies: c.replies.map((r) =>
+                  r._id === commentId ? { ...r, content: updatedComment.content, isEdited: true } : r,
+                ),
+              };
+            }
+            return c;
+          }),
         );
         this.isSavingEdit.set(false);
         this.cancelEditComment();

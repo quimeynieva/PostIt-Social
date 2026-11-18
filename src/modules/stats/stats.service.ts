@@ -83,6 +83,16 @@ export class StatsService {
     return await this.commentModel.aggregate([
       { $match: matchStage },
       {
+        $lookup: {
+          from: 'posts',
+          localField: 'post',
+          foreignField: '_id',
+          as: 'postDoc',
+        },
+      },
+      { $unwind: '$postDoc' },
+      { $match: { 'postDoc.isDeleted': false } },
+      {
         $group: {
           _id: {
             $dateToString: {
@@ -124,7 +134,8 @@ export class StatsService {
           as: 'post',
         },
       },
-      { $unwind: { path: '$post', preserveNullAndEmptyArrays: true } },
+      { $unwind: '$post' },
+      { $match: { 'post.isDeleted': false } },
       {
         $project: {
           _id: 1,

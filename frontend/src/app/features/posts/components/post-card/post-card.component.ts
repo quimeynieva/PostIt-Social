@@ -8,7 +8,7 @@ import {
   OnInit,
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { RouterLink } from '@angular/router';
+import { Router } from '@angular/router';
 import { Post } from '../../../../core/models/post.model';
 import { AuthService } from '../../../../core/services/auth.service';
 import { PostsService } from '../../../../core/services/posts.service';
@@ -23,7 +23,6 @@ import { TruncatePipe } from '../../../../shared/pipes/truncate.pipe';
   standalone: true,
   imports: [
     CommonModule,
-    RouterLink,
     ModalComponent,
     StickyNoteTiltDirective,
     ClickOutsideDirective,
@@ -34,6 +33,7 @@ import { TruncatePipe } from '../../../../shared/pipes/truncate.pipe';
   styleUrls: ['./post-card.component.css'],
 })
 export class PostCardComponent implements OnInit {
+  private readonly router = inject(Router);
   private readonly authService = inject(AuthService);
   private readonly postsService = inject(PostsService);
 
@@ -68,6 +68,12 @@ export class PostCardComponent implements OnInit {
       : false;
 
     this.userHasLiked.set(hasLiked);
+  }
+
+  goToDetail(): void {
+    if (this.post?._id) {
+      this.router.navigate(['/posts', this.post._id]);
+    }
   }
 
   canDelete(): boolean {
