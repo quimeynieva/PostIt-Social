@@ -11,8 +11,8 @@ export class SessionService {
   readonly isRefreshing = signal<boolean>(false);
 
   private timerId: any = null;
-  // 10 minutos exactos en milisegundos (quedando 5 minutos de vigencia del token de 15m)
-  private readonly TEN_MINUTES_MS = 10 * 60 * 1000;
+  //1 minutos exactos en milisegundos (quedando 1 minutos de vigencia del token de 2m)
+  private readonly WARNING_TIME_MS = 1 * 60 * 1000;
 
   startTimer(): void {
     this.stopTimer();
@@ -25,7 +25,7 @@ export class SessionService {
       if (this.authService.isAuthenticated()) {
         this.showWarningModal.set(true);
       }
-    }, this.TEN_MINUTES_MS);
+    }, this.WARNING_TIME_MS);
   }
 
   stopTimer(): void {

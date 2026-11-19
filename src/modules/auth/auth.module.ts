@@ -14,7 +14,7 @@ import { CloudinaryModule } from '../cloudinary/cloudinary.module';
     JwtModule.register({
       global: true,
       secret: process.env.JWT_SECRET || 'postit_secret_key_tp2_prog4_2026',
-      signOptions: { expiresIn: '15m' },
+      signOptions: { expiresIn: '2m'  }, 
     }),
   ],
   controllers: [AuthController],
