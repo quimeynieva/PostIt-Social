@@ -59,7 +59,7 @@ Edita o crea el archivo `.env` en la raíz del proyecto:
 ```env
 PORT=3000
 MONGODB_URI=mongodb://127.0.0.1:27017/postit_db
-JWT_SECRET=postit_secret_key_tp2_prog4_2026
+JWT_SECRET=tu_clave_secreta
 JWT_EXPIRES_IN=15m
 ```
 *(Si utilizas MongoDB Atlas, reemplaza `MONGODB_URI` con tu cadena de conexión `mongodb+srv://...`)*.
